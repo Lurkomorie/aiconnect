@@ -6,8 +6,8 @@
 // line.
 // In a chat with `approval`, a call that waits for the visitor, was declined, expired or was blocked shows its
 // approval card in place of its line (ApprovalCard.tsx), whatever `visibleTools` says. A call the visitor approved says
-// so on its line, and says in its place that its outcome is unknown once its result can no longer come, so the visitor
-// checks before asking for the same action again.
+// so on its line, under the name its card showed, and says in its place that its outcome is unknown once its result can
+// no longer come, so the visitor checks before asking for the same action again.
 // Once the answer ended, two calls or more that went through without an approval fold into one line that opens their
 // list, so the answer stands right under the question. A call that failed, that the visitor approved or whose outcome
 // is unknown keeps its own line.
@@ -138,8 +138,9 @@ export function ToolActivityList({ tools, labels, live = true, approvalDetails }
     <ApprovalItem key={`${index}:${activity.call.id}`} activity={activity} labels={labels} live={live}
       approvalDetails={approvalDetails} />
   ) : (
-    <ToolRow key={`${index}:${activity.call.id}`} activity={activity} label={labels?.[activity.call.name]}
-      live={live} />
+    // An approved call keeps the name its card showed: the site's label, then the tool's title.
+    <ToolRow key={`${index}:${activity.call.id}`} activity={activity}
+      label={labels?.[activity.call.name] ?? activity.approval?.title} live={live} />
   ));
   return (
     <ul className="aic-tools" tabIndex={-1}>

@@ -193,6 +193,28 @@ test('a declined call and an expired one keep a line, and an approved call says 
   assert.match(approved, /<span class="aic-tool-approved">Approved<\/span>/);
 });
 
+// A tool the site gives no label, whose server gives it a title: `leave_message`, "Leave a message".
+function titledTurn(status: 'approved' | 'declined', result: string | null): ChatTurn {
+  const call = { id: 'm1', name: 'leave_message', arguments: { from: 'Dana' } };
+  return { question: 'q', answer: '', tools: [{ call, result, approval: { status, title: 'Leave a message' } }] };
+}
+
+test('an approved call keeps on its line the title its card showed, as a declined one does', () => {
+  assert.match(drawnTurn(titledTurn('declined', null), false), /Leave a message<\/span> <span[^>]*>Declined/);
+  for (const approved of [drawnTurn(titledTurn('approved', null)), drawnTurn(titledTurn('approved', 'left'), false)]) {
+    assert.match(approved, /<span class="aic-tool-label">Leave a message<\/span>/);
+    assert.ok(!approved.includes('leave_message'), 'the line holds no code name beside the title');
+  }
+});
+
+test('the site\'s label names an approved call over its title, and a call with neither keeps its name', () => {
+  const labelled = drawn({ approval: { status: 'approved', title: 'Place an order' }, result: 'order 42' });
+  assert.match(labelled, /<span class="aic-tool-label">Order a book<\/span>/);
+  const turn = titledTurn('approved', 'left');
+  turn.tools[0].approval = { status: 'approved' };
+  assert.match(drawnTurn(turn), /<code class="aic-tool-name">leave_message<\/code>/);
+});
+
 test('a tool the site hides and names nowhere shows its card under a generic name', () => {
   const turnHidden = drawn({ visible: false, approval: { status: 'pending', title: undefined }, decide });
   assert.match(turnHidden, /Order a book/, 'the site\'s label still names it');
